@@ -1,14 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Authorization | Blox Tales Publisher</title>
 <style>
 body{margin:0;background:#0f1020;color:#e9e9f2;font:17px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 20px}
-h1{font-size:2rem;margin:0 0 .3em}h2{font-size:1.2rem;margin-top:1.8em;color:#ffc94d}
+h1{font-size:2rem;margin:0 0 .3em}
 a{color:#7fb8ff}nav{margin-bottom:2em;font-size:.95rem}nav a{margin-right:1em}
-footer{margin-top:3em;font-size:.85rem;color:#9a9ab5}.todo{background:#ffc94d;color:#111;padding:0 .35em;border-radius:3px;font-weight:700}
+footer{margin-top:3em;font-size:.85rem;color:#9a9ab5}
 </style></head><body><main>
 <nav><a href="index.html">Home</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
 <h1>Authorization received.</h1>
-<p>Authorization received. You can close this window.</p>
-<footer>Blox Tales Publisher &middot; Operated by Nico, Oslo, Norway &middot; Not affiliated with Roblox Corporation or TikTok.</footer></main></body></html>
+<p id="msg">Authorization received. Passing it to JARVIS on this Mac &hellip;</p>
+<p id="retry" hidden><a id="again" href="#">Try again</a></p>
+<footer>Blox Tales Publisher &middot; Operated by Nico, Oslo, Norway &middot; Not affiliated with Roblox Corporation or TikTok.</footer></main>
+<script>
+(function(){
+  var JARVIS = "http://127.0.0.1:8765", q = location.search;
+  var msg = document.getElementById("msg"), retry = document.getElementById("retry"), again = document.getElementById("again");
+  if (!/[?&](code|error)=/.test(q)) { msg.textContent = "Authorization received. You can close this window."; return; }
+  var target = JARVIS + "/api/tiktok/callback" + q;
+  // Remove code and state from this page's address and history before leaving. Nothing is logged or stored here.
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  function forward(){ location.replace(target); }
+  function fail(){ msg.textContent = "open JARVIS on this Mac"; retry.hidden = false; again.onclick = function(e){ e.preventDefault(); forward(); }; }
+  var t = setTimeout(fail, 3000);
+  fetch(JARVIS + "/api/tiktok/ping", {mode: "no-cors", cache: "no-store"}).then(function(){ clearTimeout(t); forward(); }, function(){ clearTimeout(t); fail(); });
+})();
+</script></body></html>
